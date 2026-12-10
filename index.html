@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>无人机驾驶员（五级）</title>
+  <title>无人机驾驶员（五级）· 顺序/随机练习增强版</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 20px 16px; }
@@ -51,7 +51,7 @@
     .exam-main { flex: 1; min-width: 0; }
     .nav-panel { width: 220px; flex-shrink: 0; background: #f8fafc; border-radius: 20px; padding: 16px 14px; border: 1.5px solid #e9eef4; position: sticky; top: 20px; max-height: calc(100vh - 100px); overflow-y: auto; }
     .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .nav-item { aspect-ratio: 1; border-radius: 8px; border: 1.5px solid #e2e8f0; background: white; cursor: pointer; font-size: 0.75rem; font-weight: 600; color: #64748b; display: flex; align-items: center; justify-content: center; }
+    .nav-item { aspect-ratio: 1; border-radius: 8px; border: 1.5px solid #e2e8f0; background: white; cursor: pointer; font-size: 0.7rem; font-weight: 600; color: #64748b; display: flex; align-items: center; justify-content: center; padding: 2px; }
     .nav-item.answered { background: #3b82f6; border-color: #3b82f6; color: white; }
     .nav-item.current { border-color: #f59e0b; box-shadow: 0 0 0 2px #fde68a; color: #b45309; }
     .nav-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.7rem; color: #64748b; }
@@ -67,9 +67,12 @@
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
     .question-text { font-size: 1.3rem; font-weight: 600; line-height: 1.55; color: #0f172a; margin-bottom: 24px; padding-bottom: 10px; border-bottom: 1px dashed #e2e8f0; }
     .options-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
-    .option-item { display: flex; align-items: flex-start; gap: 14px; background: #fff; border: 1.8px solid #e9eef4; border-radius: 18px; padding: 16px 20px; cursor: pointer; user-select: none; }
+    .option-item { display: flex; align-items: flex-start; gap: 14px; background: #fff; border: 1.8px solid #e9eef4; border-radius: 18px; padding: 16px 20px; cursor: pointer; user-select: none; transition: border-color .12s, background .12s; }
     .option-item:hover { border-color: #b0bed0; }
     .option-item.selected { border-color: #3b82f6; background: #f0f7ff; box-shadow: 0 0 0 1.5px #3b82f6; }
+    /* 练习模式：正确 / 错误高亮 */
+    .option-item.correct-answer { border-color: #22c55e !important; background: #f0fdf4 !important; box-shadow: 0 0 0 1.5px #22c55e !important; }
+    .option-item.wrong-answer { border-color: #ef4444 !important; background: #fef2f2 !important; box-shadow: 0 0 0 1.5px #ef4444 !important; }
     .option-item input { width: 20px; height: 20px; margin-top: 1px; accent-color: #2563eb; flex-shrink: 0; }
     .option-text { font-size: 1.05rem; color: #1e293b; line-height: 1.5; flex: 1; font-weight: 500; }
     .feedback-area { margin: 16px 0 22px; padding: 16px 20px; border-radius: 18px; font-size: 0.98rem; background: #f8fafc; border-left: 6px solid #cbd5e1; font-weight: 500; }
@@ -98,33 +101,18 @@
     .preview-option.user-selected { border-left: 3px solid #3b82f6; }
     .preview-answer { font-size: 0.9rem; font-weight: 600; padding: 10px 16px; border-radius: 12px; background: #f0fdf4; color: #166534; border-left: 5px solid #22c55e; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .preview-answer .user-answer-tag { font-size: 0.8rem; background: #f1f5f9; color: #475569; padding: 2px 10px; border-radius: 20px; font-weight: 500; }
-
-    /* ===== 答案解析 ===== */
-    .explain-block {
-      margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(0,0,0,0.08);
-      font-size: 0.92rem; line-height: 1.6; font-weight: 400;
-      display: flex; gap: 8px; align-items: flex-start;
-    }
-    .explain-label {
-      flex-shrink: 0; font-weight: 700; font-size: 0.82rem;
-      padding: 1px 10px; border-radius: 20px;
-      background: rgba(59,130,246,0.12); color: #1e40af; white-space: nowrap;
-    }
+    .explain-block { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(0,0,0,0.08); font-size: 0.92rem; line-height: 1.6; font-weight: 400; display: flex; gap: 8px; align-items: flex-start; }
+    .explain-label { flex-shrink: 0; font-weight: 700; font-size: 0.82rem; padding: 1px 10px; border-radius: 20px; background: rgba(59,130,246,0.12); color: #1e40af; white-space: nowrap; }
     .feedback-correct .explain-label { background: rgba(34,197,94,0.15); color: #166534; }
     .feedback-wrong .explain-label { background: rgba(239,68,68,0.12); color: #991b1b; }
     .explain-text { flex: 1; }
-    .preview-explain {
-      margin-top: 10px; font-size: 0.88rem; line-height: 1.6; color: #475569;
-      background: #f1f5f9; padding: 10px 14px; border-radius: 12px;
-      border-left: 4px solid #94a3b8; display: flex; gap: 8px; align-items: flex-start;
-    }
+    .preview-explain { margin-top: 10px; font-size: 0.88rem; line-height: 1.6; color: #475569; background: #f1f5f9; padding: 10px 14px; border-radius: 12px; border-left: 4px solid #94a3b8; display: flex; gap: 8px; align-items: flex-start; }
     .preview-explain .explain-label { background: #e2e8f0; color: #475569; }
-
     .footer-note { text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 28px; border-top: 1px solid #e9eef4; padding-top: 18px; }
     @media (max-width: 760px) {
       .exam-layout { flex-direction: column; }
       .nav-panel { width: 100%; position: static; max-height: none; }
-      .nav-grid { grid-template-columns: repeat(10, 1fr); }
+      .nav-grid { grid-template-columns: repeat(6, 1fr); }
     }
   </style>
 </head>
@@ -232,14 +220,14 @@
       </div>
     </div>
 
-    <div class="footer-note">⚡ 顺序练习按题型顺序出题；随机练习即时反馈；模拟考试固定100题（单选80 + 判断20），90分钟，交卷后可预览试题</div>
+    <div class="footer-note">⚡ 顺序/随机练习：导航按 1、51、101… 隔50题显示；选择后立即判题（绿对红错）</div>
   </div>
 </div>
 
-<!-- ① 先引入题库文件 -->
+<!-- ① 题库文件（需存在） -->
 <script src="questions.js"></script>
 
-<!-- ② 再写主逻辑 -->
+<!-- ② 主逻辑 -->
 <script>
 (function(){
   // ==================== 登录凭证 ====================
@@ -261,18 +249,16 @@
   const JUDGE_COUNT  = judgeTemplates.length;
   const TOTAL_QUESTIONS = SINGLE_COUNT + JUDGE_COUNT;
 
-  // ===== 模拟考试固定题量 =====
   const EXAM_SINGLE_COUNT = 80;
   const EXAM_JUDGE_COUNT  = 20;
 
-  // 动态填充页面上的题库总数量文案
   document.getElementById('totalCountDisplay').textContent = TOTAL_QUESTIONS;
   document.getElementById('singleCountDisplay').textContent = SINGLE_COUNT;
   document.getElementById('judgeCountDisplay').textContent = JUDGE_COUNT;
   document.getElementById('seqSingleLabel').textContent = `单选题（${SINGLE_COUNT}道）`;
   document.getElementById('seqJudgeLabel').textContent = `判断题（${JUDGE_COUNT}道）`;
 
-  // ==================== 生成题库 ====================
+  // ==================== 题库生成 ====================
   const singleBank = singleTemplates.map((t, i) => ({
     id: 'S' + i, type: 'single', typeLabel: '单选题',
     stem: t.stem, options: t.options, correct: t.correct, explain: t.explain || ''
@@ -290,13 +276,13 @@
   let questions = [];
   let answers = [];
   let currentIndex = 0;
-  let revealedSet = new Set();   // 已查看过答案的题目索引（逐题控制）
+  let revealedSet = new Set();
   let examSubmitted = false;
   let practiceFinished = false;
   let timerInterval = null;
   let remainSeconds = 90 * 60;
 
-  // ==================== 元素引用 ====================
+  // ==================== DOM ====================
   const $ = id => document.getElementById(id);
   const loginPanel = $('loginPanel'), mainPanel = $('mainPanel');
   const loginName = $('loginName'), loginPassword = $('loginPassword');
@@ -366,22 +352,16 @@
     updateCountDisplay();
   }
 
-  // ==================== 模式切换（随时可切换） ====================
+  // ==================== 模式切换 ====================
   modeSelector.addEventListener('click', e => {
     const btn = e.target.closest('.mode-btn');
-    if (!btn) return;
-    if (btn.classList.contains('active')) return;
-
-    // 如果正在练习/考试中，提示结束当前进度
+    if (!btn || btn.classList.contains('active')) return;
     if (!quizArea.classList.contains('hidden')) {
       if (!confirm('切换模式将结束当前练习/考试，确定吗？')) return;
       stopTimer();
     }
-
     mode = btn.dataset.mode;
     [...modeSelector.children].forEach(b => b.classList.toggle('active', b === btn));
-
-    // 清空当前答题状态，回到设置界面
     quizArea.classList.add('hidden');
     resultPanel.classList.add('hidden');
     navPanel.classList.add('hidden');
@@ -392,7 +372,6 @@
     revealedSet = new Set();
     examSubmitted = false; practiceFinished = false;
     nextBtn.disabled = false;
-
     applyModeUI();
     updateStats();
   });
@@ -404,7 +383,6 @@
     } else if (mode === 'random') {
       sequentialSettings.classList.add('hidden');
       countSettings.classList.remove('hidden');
-      // 随机练习：输入框可编辑
       singleCountInput.disabled = false;
       judgeCountInput.disabled = false;
       singleCountInput.max = SINGLE_COUNT;
@@ -413,7 +391,6 @@
       judgeCountInput.value = Math.min(5, JUDGE_COUNT);
       updateCountDisplay();
     } else {
-      // 模拟考试：固定 80 + 20，输入框禁用
       sequentialSettings.classList.add('hidden');
       countSettings.classList.remove('hidden');
       singleCountInput.disabled = true;
@@ -433,17 +410,13 @@
   });
 
   function updateCountDisplay() {
-    if (mode === 'exam') {
-      totalPickedDisplay.textContent = EXAM_SINGLE_COUNT + EXAM_JUDGE_COUNT;
-      return;
-    }
+    if (mode === 'exam') { totalPickedDisplay.textContent = EXAM_SINGLE_COUNT + EXAM_JUDGE_COUNT; return; }
     const s = clamp(parseInt(singleCountInput.value) || 0, 0, SINGLE_COUNT);
     const j = clamp(parseInt(judgeCountInput.value) || 0, 0, JUDGE_COUNT);
     totalPickedDisplay.textContent = s + j;
   }
   singleCountInput.addEventListener('input', updateCountDisplay);
   judgeCountInput.addEventListener('input', updateCountDisplay);
-
   function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
 
   // ==================== 开始 ====================
@@ -469,13 +442,8 @@
       examSubmitted = false; practiceFinished = false;
       enterQuiz();
     } else {
-      // 模拟考试：固定 80 单选 + 20 判断
-      if (singleBank.length < EXAM_SINGLE_COUNT) {
-        alert(`单选题不足 ${EXAM_SINGLE_COUNT} 道，无法开始模拟考试`); return;
-      }
-      if (judgeBank.length < EXAM_JUDGE_COUNT) {
-        alert(`判断题不足 ${EXAM_JUDGE_COUNT} 道，无法开始模拟考试`); return;
-      }
+      if (singleBank.length < EXAM_SINGLE_COUNT) { alert(`单选题不足 ${EXAM_SINGLE_COUNT} 道`); return; }
+      if (judgeBank.length < EXAM_JUDGE_COUNT) { alert(`判断题不足 ${EXAM_JUDGE_COUNT} 道`); return; }
       const picked = shuffle(singleBank).slice(0, EXAM_SINGLE_COUNT)
         .concat(shuffle(judgeBank).slice(0, EXAM_JUDGE_COUNT));
       questions = shuffle(picked).map(q => ({ ...q }));
@@ -501,11 +469,12 @@
   function enterQuiz() {
     quizArea.classList.remove('hidden');
     resultPanel.classList.add('hidden');
-    navPanel.classList.add('hidden');
+    navPanel.classList.remove('hidden');
     timerDisplay.classList.add('hidden');
     finishExamBtn.classList.add('hidden');
     submitShowBtn.classList.remove('hidden');
     nextBtn.disabled = false;
+    buildNav();
     renderQuestion();
   }
 
@@ -514,8 +483,8 @@
     resultPanel.classList.add('hidden');
     navPanel.classList.remove('hidden');
     timerDisplay.classList.remove('hidden');
-    finishExamBtn.classList.remove('hidden');   // 交卷按钮常驻
-    submitShowBtn.classList.add('hidden');      // 考试不显示“查看答案”
+    finishExamBtn.classList.remove('hidden');
+    submitShowBtn.classList.add('hidden');
     nextBtn.disabled = false;
     buildNav();
     renderQuestion();
@@ -531,17 +500,24 @@
     questionText.textContent = q.stem;
     progressFill.style.width = ((currentIndex + 1) / questions.length * 100) + '%';
 
-    // 当前题是否已揭示答案
     const revealed = examSubmitted || revealedSet.has(currentIndex);
 
     optionsList.innerHTML = '';
     const userAns = answers[currentIndex];
+
     q.options.forEach((opt, idx) => {
       const div = document.createElement('label');
       div.className = 'option-item';
       if (userAns === idx) div.classList.add('selected');
-      // 只在当前题已揭示时高亮正确答案
-      if (revealed && idx === q.correct) div.classList.add('selected');
+
+      // 练习模式：已揭示时绿对红错
+      if (revealed && (mode === 'sequential' || mode === 'random')) {
+        if (idx === q.correct) div.classList.add('correct-answer');
+        else if (idx === userAns) div.classList.add('wrong-answer');
+      } else if (revealed && examSubmitted) {
+        if (idx === q.correct) div.classList.add('correct-answer');
+      }
+
       const input = document.createElement('input');
       input.type = 'radio';
       input.name = 'q_' + currentIndex;
@@ -549,15 +525,17 @@
       input.checked = userAns === idx;
       input.disabled = revealed || practiceFinished;
       input.addEventListener('change', () => selectOption(idx));
+
       const span = document.createElement('span');
       span.className = 'option-text';
       span.textContent = String.fromCharCode(65 + idx) + '、' + opt;
+
       div.appendChild(input);
       div.appendChild(span);
       optionsList.appendChild(div);
     });
 
-    // 反馈区（含解析）—— 仅当前题已揭示时显示
+    // 反馈区
     feedbackArea.className = 'feedback-area';
     if (revealed) {
       let head = '';
@@ -579,7 +557,7 @@
       feedbackArea.innerHTML = '<span>请选择答案</span>';
     }
 
-    // ===== 按钮状态 =====
+    // 按钮状态
     prevBtn.disabled = currentIndex === 0;
 
     if (mode === 'exam') {
@@ -598,23 +576,23 @@
       }
     }
 
-    if (mode === 'exam' && !examSubmitted) updateNav();
+    if (mode !== 'exam' || !examSubmitted) updateNav();
     updateStats();
   }
 
   function selectOption(idx) {
     if (examSubmitted || practiceFinished) return;
-    // 如果当前题已揭示答案，不允许再修改选项
     if (revealedSet.has(currentIndex)) return;
     answers[currentIndex] = idx;
+    // 顺序/随机练习：作答后自动显示答案
+    if (mode === 'sequential' || mode === 'random') {
+      revealedSet.add(currentIndex);
+    }
     renderQuestion();
   }
 
   // ==================== 上一题/下一题 ====================
-  prevBtn.addEventListener('click', () => {
-    if (currentIndex > 0) { currentIndex--; renderQuestion(); }
-  });
-
+  prevBtn.addEventListener('click', () => { if (currentIndex > 0) { currentIndex--; renderQuestion(); } });
   nextBtn.addEventListener('click', () => {
     if (examSubmitted) return;
     if (currentIndex === questions.length - 1) {
@@ -627,32 +605,23 @@
     renderQuestion();
   });
 
-  // 查看答案（仅练习）—— 只揭示当前题
   submitShowBtn.addEventListener('click', () => {
     if (practiceFinished) return;
-    if (!revealedSet.has(currentIndex)) {
-      revealedSet.add(currentIndex);
-    }
+    if (!revealedSet.has(currentIndex)) revealedSet.add(currentIndex);
     renderQuestion();
   });
 
-  // ==================== 计时器（考试） ====================
+  // ==================== 计时器 ====================
   function startTimer() {
     stopTimer();
     updateTimerDisplay();
     timerInterval = setInterval(() => {
       remainSeconds--;
       updateTimerDisplay();
-      if (remainSeconds <= 0) {
-        stopTimer();
-        alert('考试时间到，自动交卷');
-        submitExam();
-      }
+      if (remainSeconds <= 0) { stopTimer(); alert('考试时间到，自动交卷'); submitExam(); }
     }, 1000);
   }
-  function stopTimer() {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  }
+  function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
   function updateTimerDisplay() {
     const m = String(Math.floor(remainSeconds / 60)).padStart(2, '0');
     const s = String(remainSeconds % 60).padStart(2, '0');
@@ -660,35 +629,57 @@
     timerDisplay.classList.toggle('warning', remainSeconds <= 300);
   }
 
-  // ==================== 导航面板（考试） ====================
+  // ==================== 导航面板（顺序/随机均隔50题显示） ====================
   function buildNav() {
     navGrid.innerHTML = '';
-    questions.forEach((_, i) => {
-      const b = document.createElement('button');
-      b.className = 'nav-item';
-      b.textContent = i + 1;
-      b.addEventListener('click', () => {
-        if (examSubmitted) return;
-        currentIndex = i; renderQuestion();
-      });
-      navGrid.appendChild(b);
-    });
+    // 顺序练习 和 随机练习 都使用隔50题显示的规则
+    const useSparseNav = (mode === 'sequential' || mode === 'random');
+    const total = questions.length;
+
+    if (useSparseNav) {
+      for (let idx = 0; idx < total; idx += 50) {
+        const btn = document.createElement('button');
+        btn.className = 'nav-item';
+        btn.textContent = idx + 1;          // 1, 51, 101, 151 ...
+        btn.dataset.index = idx;
+        btn.addEventListener('click', () => {
+          if (examSubmitted) return;
+          currentIndex = idx;
+          renderQuestion();
+        });
+        navGrid.appendChild(btn);
+      }
+    } else {
+      // 模拟考试：显示全部题号
+      for (let i = 0; i < total; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'nav-item';
+        btn.textContent = i + 1;
+        btn.dataset.index = i;
+        btn.addEventListener('click', () => {
+          if (examSubmitted) return;
+          currentIndex = i;
+          renderQuestion();
+        });
+        navGrid.appendChild(btn);
+      }
+    }
     updateNav();
   }
+
   function updateNav() {
     const items = navGrid.children;
-    for (let i = 0; i < items.length; i++) {
-      items[i].classList.toggle('answered', answers[i] !== -1);
-      items[i].classList.toggle('current', i === currentIndex);
+    for (let k = 0; k < items.length; k++) {
+      const idx = parseInt(items[k].dataset.index, 10);
+      items[k].classList.toggle('answered', answers[idx] !== -1);
+      items[k].classList.toggle('current', idx === currentIndex);
     }
     const done = answers.filter(a => a !== -1).length;
     navAnsweredCount.textContent = `${done}/${questions.length}`;
   }
 
   // ==================== 交卷 ====================
-  finishExamBtn.addEventListener('click', () => {
-    if (confirm('确定要交卷吗？交卷后不可修改答案。')) submitExam();
-  });
+  finishExamBtn.addEventListener('click', () => { if (confirm('确定要交卷吗？')) submitExam(); });
 
   function submitExam() {
     if (examSubmitted) return;
@@ -718,11 +709,10 @@
     resultPanel.classList.remove('hidden');
     previewSection.classList.add('hidden');
     togglePreviewBtn.textContent = '📖 查看试题与答案';
-
     buildPreview();
   }
 
-  // ==================== 试题预览（含解析） ====================
+  // ==================== 预览 ====================
   function buildPreview() {
     previewList.innerHTML = '';
     questions.forEach((q, i) => {
